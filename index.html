@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小考練習系統</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .mode-selection {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .mode-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .mode-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        .mode-btn.active {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        
+        .quiz-selection {
+            padding: 30px;
+            display: none;
+        }
+        
+        .quiz-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .quiz-checkbox {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .quiz-checkbox:hover {
+            border-color: #3498db;
+            background: #e3f2fd;
+        }
+        
+        .quiz-checkbox input {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #27ae60, #219a52);
+            color: white;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+        
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+        }
+        
+        .action-btn.wrong-questions {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        
+        .quiz-container {
+            padding: 30px;
+            display: none;
+        }
+        
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .shuffle-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .shuffle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(230, 126, 34, 0.3);
+        }
+        
+        .question {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .question:hover {
+            border-color: #3498db;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .question-number {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .question-text {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            border-color: #3498db;
+            background: #f8f9fa;
+        }
+        
+        .option.selected {
+            border-color: #3498db;
+            background: #e3f2fd;
+        }
+        
+        .option.correct {
+            border-color: #27ae60;
+            background: #d5f4e6;
+        }
+        
+        .option.incorrect {
+            border-color: #e74c3c;
+            background: #fadbd8;
+        }
+        
+        .option-label {
+            font-weight: bold;
+            margin-right: 10px;
+            min-width: 30px;
+        }
+        
+        .feedback {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .feedback.correct {
+            background: #d5f4e6;
+            border: 2px solid #27ae60;
+            color: #155724;
+        }
+        
+        .feedback.incorrect {
+            background: #fadbd8;
+            border: 2px solid #e74c3c;
+            color: #721c24;
+        }
+        
+        .correct-answer {
+            font-weight: bold;
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+        }
+        
+        .nav-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .progress-bar {
+            flex-grow: 1;
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            margin: 0 20px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(135deg, #27ae60, #219a52);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        .results {
+            padding: 30px;
+            display: none;
+            text-align: center;
+        }
+        
+        .score {
+            font-size: 3em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 20px 0;
+        }
+        
+        .score-excellent {
+            color: #27ae60;
+        }
+        
+        .score-good {
+            color: #3498db;
+        }
+        
+        .score-average {
+            color: #f39c12;
+        }
+        
+        .score-poor {
+            color: #e74c3c;
+        }
+        
+        .wrong-questions-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #e74c3c;
+        }
+        
+        @media (max-width: 768px) {
+            .mode-buttons {
+                flex-direction: column;
+            }
+            
+            .quiz-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .progress-bar {
+                width: 100%;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>小考練習系統</h1>
+            <div class="subtitle">Quiz 1-8</div>
+        </header>
+        
+        <div class="mode-selection">
+            <div class="mode-buttons">
+                <button class="mode-btn" onclick="selectMode('single')">單次小考練習</button>
+                <button class="mode-btn" onclick="selectMode('multiple')">多次小考練習</button>
+                <button class="mode-btn" onclick="selectMode('all')">全部小考練習</button>
+            </div>
+        </div>
+        
+        <div id="singleQuizSelection" class="quiz-selection">
+            <h2>選擇小考次數</h2>
+            <div class="quiz-grid">
+                <div class="quiz-checkbox" onclick="toggleQuiz(1)">
+                    <input type="radio" name="singleQuiz" value="1" id="quiz1">
+                    <label for="quiz1">第一次小考</label>
+                </div>
+                <div class="quiz-checkbox" onclick="toggleQuiz(2)">
+                    <input type="radio" name="singleQuiz" value="2" id="quiz2">
+                    <label for="quiz2">第二次小考</label>
+                </div>
+                <div class="quiz-checkbox" onclick="toggleQuiz(3)">
+                    <input type="radio" name="singleQuiz" value="3" id="quiz3">
+                    <label for="quiz3">第三次小考</label>
+                </div>
+                <div class="quiz-checkbox" onclick="toggleQuiz(4)">
+                    <input type="radio" name="singleQuiz" value="4" id="quiz4">
+                    <label for="quiz4">第四次小考</label>
+                </div>
+                <div class="quiz-checkbox" onclick="toggleQuiz(5)">
+                    <input type="radio" name="singleQuiz" value="5" id="quiz5">
+                    <label for="quiz5">第五次小考</label>
+                </div>
+                <div class="quiz-checkbox" onclick="toggleQuiz(6)">
+                    <input type="radio" name="singleQuiz" value="6" id="quiz6">
+                    <label for="quiz6">第六次小考</label>
+                </div>
+                <div class="quiz-checkbox" onclick="toggleQuiz(7)">
+                    <input type="radio" name="singleQuiz" value="7" id="quiz7">
+                    <label for="quiz7">第七次小考</label>
+                </div>
+                <div class="quiz-checkbox" onclick="toggleQuiz(8)">
+                    <input type="radio" name="singleQuiz" value="8" id="quiz8">
+                    <label for="quiz8">第八次小考</label>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button class="action-btn" onclick="startSingleQuiz()">開始練習</button>
+                <button class="action-btn secondary" onclick="resetSelection()">返回</button>
+            </div>
+        </div>
+        
+        <div id="multipleQuizSelection" class="quiz-selection">
+            <h2>選擇要練習的小考（可多選）</h2>
+            <div class="quiz-grid">
+                <div class="quiz-checkbox" onclick="toggleMultiQuiz(1)">
+                    <input type="checkbox" value="1" id="multiQuiz1">
+                    <label for="multiQuiz1">第一次小考</label>
+                </div>
+                <div class="quiz-checkbox" onclick="toggleMultiQuiz(2)">
+                    <input type="checkbox" value="2" id="multiQuiz2">
+                    <label for="multiQuiz2">第二次小考</label>
+                </div>
+                <div class="quiz-checkbox" onclick="toggleMultiQuiz(3)">
+                    <input type="checkbox" value="3" id="multiQuiz3">
+                    <label for="multiQuiz3">第三次小考</label>
+                </div>
+                <div class="quiz-checkbox" onclick="toggleMultiQuiz(4)">
+                    <input type="checkbox" value="4" id="multiQuiz4">
+                    <label for="multiQuiz4">第四次小考</label>
+                </div>
+                <div class="quiz-checkbox" onclick="toggleMultiQuiz(5)">
+                    <input type="checkbox" value="5" id="multiQuiz5">
+                    <label for="multiQuiz5">第五次小考</label>
+                </div>
+                <div class="quiz-checkbox" onclick="toggleMultiQuiz(6)">
+                    <input type="checkbox" value="6" id="multiQuiz6">
+                    <label for="multiQuiz6">第六次小考</label>
+                </div>
+                <div class="quiz-checkbox" onclick="toggleMultiQuiz(7)">
+                    <input type="checkbox" value="7" id="multiQuiz7">
+                    <label for="multiQuiz7">第七次小考</label>
+                </div>
+                <div class="quiz-checkbox" onclick="toggleMultiQuiz(8)">
+                    <input type="checkbox" value="8" id="multiQuiz8">
+                    <label for="multiQuiz8">第八次小考</label>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button class="action-btn" onclick="startMultipleQuiz()">開始練習</button>
+                <button class="action-btn secondary" onclick="resetSelection()">返回</button>
+            </div>
+        </div>
+        
+        <div id="quizContainer" class="quiz-container">
+            <div class="quiz-header">
+                <h2 id="quizTitle">小考練習</h2>
+                <button class="shuffle-btn" onclick="shuffleQuestions()">
+                    🔀 重新打亂題目
+                </button>
+            </div>
+            
+            <div id="questionsList">
+                <!-- 題目將會動態生成在這裡 -->
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-btn" onclick="previousQuestion()" id="prevBtn">上一題</button>
+                
+                <div class="progress-bar">
+                    <div class="progress" id="progressBar"></div>
+                </div>
+                
+                <button class="nav-btn" onclick="nextQuestion()" id="nextBtn">下一題</button>
+                <button class="nav-btn" onclick="submitQuiz()" id="submitBtn" style="display: none;">查看結果</button>
+            </div>
+        </div>
+        
+        <div id="results" class="results">
+            <h2>練習結果</h2>
+            <div class="score" id="finalScore">0/0</div>
+            <p id="scoreMessage">您的表現很棒！</p>
+            
+            <div id="wrongQuestionsSection" class="wrong-questions-section" style="display: none;">
+                <h3>📝 錯題練習</h3>
+                <p>您有 <span id="wrongCount">0</span> 題需要加強練習</p>
+                <div class="action-buttons">
+                    <button class="action-btn wrong-questions" onclick="practiceWrongQuestions()">
+                        🎯 只練錯題
+                    </button>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="action-btn" onclick="restartQuiz()">再次練習</button>
+                <button class="action-btn secondary" onclick="backToHome()">返回首頁</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 小考資料庫 - 確保所有小考都有完整的8題
+        const quizData = {
+            1: [
+                {
+                    question: "A firm's WACC:",
+                    options: [
+                        "is a benchmark discount rate that may be adjusted for the riskiness of each project.",
+                        "is used to value all of the firm's existing projects.",
+                        "is the proper discount rate for every project the firm undertakes.",
+                        "is for informational value only and should never be used as a discount rate."
+                    ],
+                    answer: 0
+                },
+                {
+                    question: "WACC can be used to determine the value of a firm by discounting the firm's:",
+                    options: [
+                        "Free cash flows.",
+                        "Cash inflows.",
+                        "After-tax net profits.",
+                        "Pretax profits."
+                    ],
+                    answer: 0
+                },
+                {
+                    question: "The overall goal of capital budgeting projects should be to:",
+                    options: [
+                        "Equityholders will be satisfied, but bondholders will not.",
+                        "The firm is investing in only positive NPV projects.",
+                        "All investors will earn their minimum required rate of return.",
+                        "Bondholders will be satisfied, but equityholders will not."
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "What decision should be made on a project with above-average market risk?",
+                    options: [
+                        "Accept if the cash flows discounted at the WACC have a positive NPV.",
+                        "Accept if the IRR is greater than the WACC.",
+                        "Use a higher discount rate than the WACC to reflect the project's risk and accept if NPV is positive at this higher discount rate.",
+                        "Discount the cash flows at the IRR and accept if NPV is positive."
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "A proposed project has a positive NPV if it is financed entirely by equity. If the project can sensibly be financed partly by debt and the firm pays tax, will the project remain acceptable?",
+                    options: [
+                        "Yes, using debt will increase the NPV.",
+                        "There will be no change in the project's NPV.",
+                        "The project may now become unacceptable.",
+                        "No, using debt will decrease the NPV."
+                    ],
+                    answer: 0
+                },
+                {
+                    question: "The company cost of capital is the return that is expected on a portfolio of the company's:",
+                    options: [
+                        "Debt securities.",
+                        "Equity securities.",
+                        "Existing securities.",
+                        "Proposed securities."
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "Changing the capital structure by adding debt will:",
+                    options: [
+                        "Reduce the cost of debt.",
+                        "Increase debtholder risk.",
+                        "Reduce the return that shareholders require.",
+                        "Reduce default risk."
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "Which one of the following statements is incorrect?",
+                    options: [
+                        "Preferred equity is a separate component of WACC.",
+                        "Market values should be used in calculating WACC.",
+                        "There is a tax shield on the equity dividends paid.",
+                        "The equity component of WACC reflects the return expected by the company's shareholders."
+                    ],
+                    answer: 2
+                }
+            ],
+            2: [
+                {
+                    question: "The system of electing a board of directors where each director is voted on separately is known as:",
+                    options: [
+                        "Majority voting.",
+                        "Supermajority voting.",
+                        "Cumulative voting.",
+                        "Proxy voting."
+                    ],
+                    answer: 0
+                },
+                {
+                    question: "If a corporation has more shares issued than outstanding, then:",
+                    options: [
+                        "The corporation has treasury stock.",
+                        "Unexercised stock warrants exist.",
+                        "The Board of Directors is holding shares.",
+                        "There are preferred shares outstanding."
+                    ],
+                    answer: 0
+                },
+                {
+                    question: "In which voting process are outsiders more likely to win seats on the board of directors?",
+                    options: [
+                        "Majority voting",
+                        "Staggered voting",
+                        "Cumulative voting",
+                        "Minority voting"
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "The value of retained earnings on the corporate balance sheet represents the amount of earnings:",
+                    options: [
+                        "Reinvested in the firm since its inception.",
+                        "That are being held in cash.",
+                        "Over and above corporate income taxes.",
+                        "Not paid out in dividends this period."
+                    ],
+                    answer: 0
+                },
+                {
+                    question: "Corporations generally need shareholder approval to do which one of the following?",
+                    options: [
+                        "Select a new CEO",
+                        "Pay a regular dividend",
+                        "Increase the number of authorized shares",
+                        "Purchase Treasury stock"
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "Additional paid-in capital refers to:",
+                    options: [
+                        "A firm's treasury stock.",
+                        "A firm's retained earnings.",
+                        "The difference between the issue price and the par value.",
+                        "Funds borrowed from a bank or bondholders."
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "A proxy contest is typically one in which:",
+                    options: [
+                        "Management attempts to gain control from the Directors.",
+                        "The Board attempts to gain control from the shareholders.",
+                        "Outsiders attempt to gain control from management.",
+                        "The Board attempts to gain control from the Directors."
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "All of the following are types of innovative bonds except:",
+                    options: [
+                        "Preferred stock.",
+                        "Asset-backed bonds.",
+                        "collateralized debt obligations (CDOs).",
+                        "Mortality bonds."
+                    ],
+                    answer: 0
+                }
+            ],
+            3: [
+                {
+                    question: "Which one of these types of financing commonly provides investors with only sample products?",
+                    options: [
+                        "Crowdfunding",
+                        "Rights offer",
+                        "Seasoned offering",
+                        "IPO"
+                    ],
+                    answer: 0
+                },
+                {
+                    question: "A secondary offering IPO occurs when:",
+                    options: [
+                        "Not all of the shares in a primary IPO were sold.",
+                        "The second public issue of equity becomes available.",
+                        "New shares are sold to provide the company with additional funds.",
+                        "The company's founders or venture capitalists market a portion of their shares."
+                    ],
+                    answer: 3
+                },
+                {
+                    question: "The direct expense of a stock issue includes the:",
+                    options: [
+                        "Underwriting spread.",
+                        "Underwriting spread and other expenses.",
+                        "Underwriting spread, other expenses, and cost of underpricing.",
+                        "Cost of underpricing the stock."
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "The most important function of an underwriter is to:",
+                    options: [
+                        "Approve the prospectus before distribution to the public.",
+                        "Buy the securities issue from the firm and resell the securities to the public.",
+                        "Provide private placement of the firm's debt.",
+                        "Assess the firm's capital needs."
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "Money that is offered to finance a new business is known as:",
+                    options: [
+                        "A rights issue.",
+                        "Venture capital.",
+                        "A private placement.",
+                        "A general cash offer."
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "When securities are issued under a rights issue:",
+                    options: [
+                        "Existing shareholders have the opportunity to expand their holdings.",
+                        "Shares are offered to the public at a discount.",
+                        "The existing shares will increase in price.",
+                        "Current shareholders have the right to resell their stock to the issuer."
+                    ],
+                    answer: 0
+                },
+                {
+                    question: "Shelf registration was enacted to allow:",
+                    options: [
+                        "A joint filing for multiple issues of a single security.",
+                        "Underwriters to join together in syndication.",
+                        "The prospectus to be distributed after the sale of securities begins.",
+                        "The Department of Justice to prosecute those guilty of insider trading."
+                    ],
+                    answer: 0
+                },
+                {
+                    question: "Roadshows:",
+                    options: [
+                        "Provide underwriters and the company's management an opportunity to meet potential investors.",
+                        "Describe the meetings that management has with the SEC to finalize the issue prospectus.",
+                        "Describe the meetings that managers have with investment bankers to select the underwriter to an issue.",
+                        "Give companies an opportunity to thank investors who have bought the new issue."
+                    ],
+                    answer: 0
+                }
+            ],
+            4: [
+                {
+                    question: "The present value of the costs of financial distress increases as the debt ratio increases because the:",
+                    options: [
+                        "Probability of default is greater.",
+                        "Present value of the interest tax shield is greater.",
+                        "Equity tax shield is depleted.",
+                        "Expected return on assets increases."
+                    ],
+                    answer: 0
+                },
+                {
+                    question: "According to the pecking-order theory, managers will often choose to finance with:",
+                    options: [
+                        "New equity rather than debt, due to bankruptcy costs.",
+                        "Debt rather than new equity, to avoid a fall in the share price.",
+                        "Debt rather than retained earnings, to lower the WACC.",
+                        "New equity rather than debt, to strengthen EPS."
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "According to MM Proposition II, as a firm's debt-equity ratio decreases:",
+                    options: [
+                        "Its financial risk increases.",
+                        "Its operating risk increases.",
+                        "The required rate of return on equity decreases.",
+                        "The required rate of return on equity increases."
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "Firms facing financial distress may pass up positive NPV projects rather than commit new equity because:",
+                    options: [
+                        "They prefer to finance with debt.",
+                        "The benefits are shared with the bondholders.",
+                        "No cash is available for dividends.",
+                        "There is no interest tax shield associated with equity."
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "A firm's business risk depends upon:",
+                    options: [
+                        "Its use of debt in the capital structure.",
+                        "The costs of financial distress.",
+                        "The risk of the firm's assets and operations.",
+                        "The types of debt financing utilized."
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "The trade-off theory of capital structure describes the optimal capital structure for any firm as being the level of debt that:",
+                    options: [
+                        "Minimizes the financial distress costs.",
+                        "Maximizes the present value of the interest tax shield.",
+                        "Equates the present values of the incremental interest tax shield and the incremental financial distress costs.",
+                        "Maximizes the after-tax cash flows that are internally generated."
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "In a world with corporate taxes but no possibility of financial distress, the value of the firm is maximized when the:",
+                    options: [
+                        "Firm uses a debt-equity ratio of 1.0.",
+                        "Firm uses the maximum amount of debt in its capital structure.",
+                        "Firm uses no debt in its capital structure.",
+                        "Corporate tax rate approaches 100%."
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "If the present value of the interest tax shield on debt equals the present value of the costs of financial distress, then the trade-off theory implies that the:",
+                    options: [
+                        "Firm's market value equals its book value.",
+                        "Firm should increase its use of debt.",
+                        "Firm is paying too high an interest rate.",
+                        "Firm is using the optimal level of debt."
+                    ],
+                    answer: 3
+                }
+            ],
+            5: [
+                {
+                    question: "Which one of these parties is most likely to prefer a stock with a high-dividend payout policy?",
+                    options: [
+                        "Growth-seeking investors",
+                        "Financial institutions",
+                        "Retired individuals",
+                        "Endowment funds"
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "Why are dividend changes rather than the absolute level of dividends perceived to be more important to managers and shareholders?",
+                    options: [
+                        "Dividend changes determine whether borrowing must occur.",
+                        "MM's argument states that the absolute level of dividends is irrelevant.",
+                        "Dividend changes are thought to signal future expectations.",
+                        "Managers change dividends only under threatening conditions."
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "You purchased a stock today. What should you expect if the stock goes ex-dividend tomorrow?",
+                    options: [
+                        "A dividend will be declared tomorrow.",
+                        "A dividend will be paid tomorrow.",
+                        "The stock price should decline tomorrow.",
+                        "The stock price has already adjusted for the next dividend payment."
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "What would you expect to happen to the price of a share of stock on the day it goes ex-dividend if you ignore taxes? The price should:",
+                    options: [
+                        "Decrease by one-half the amount of the dividend.",
+                        "Increase by the amount of the dividend.",
+                        "Remain constant.",
+                        "Decrease by the amount of the dividend."
+                    ],
+                    answer: 3
+                },
+                {
+                    question: "Capital gains may be preferred by investors over dividends even if dividends and capital gains are taxed at the same rate because:",
+                    options: [
+                        "taxes on dividends are withheld immediately.",
+                        "taxes on capital gains can be deferred.",
+                        "taxes on capital gains are paid annually.",
+                        "after-tax dividends are less certain than capital gains."
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "A company is more likely to repurchase stock rather than pay out dividends when the firm:",
+                    options: [
+                        "foresees excess cash as a common long-term occurrence.",
+                        "wants to avoid a commitment for future distributions.",
+                        "wants to distribute excess cash by making a regular commitment to its investors.",
+                        "wants to conserve current cash."
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "With respect to the dividend-payment process, the price of a share of stock can logically be expected to drop on:",
+                    options: [
+                        "The payment date.",
+                        "The ex-dividend date.",
+                        "The date of record.",
+                        "The declaration date."
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "MM's proposition of dividend irrelevance depends upon:",
+                    options: [
+                        "firms maintaining a constant dividend payout.",
+                        "dividends being taxed the same as capital gains.",
+                        "the existence of a dividend clientele.",
+                        "the efficiency of capital markets."
+                    ],
+                    answer: 3
+                }
+            ],
+            6: [
+                {
+                    question: "Assuming no market imperfections, which one of the following would not be expected to have an effect on share price?",
+                    options: [
+                        "Dividend declaration and payment",
+                        "Stock repurchase",
+                        "Stock dividend",
+                        "Stock split"
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "Which one of these is the most common method of share repurchase?",
+                    options: [
+                        "Open-market repurchase",
+                        "Auction repurchase",
+                        "Direct negotiation",
+                        "Tender offer"
+                    ],
+                    answer: 0
+                },
+                {
+                    question: "Which one of these firms would you most expect to have the highest payout percentage?",
+                    options: [
+                        "Mature firm with limited growth opportunities",
+                        "New technology firm",
+                        "Mature firm in a declining industry",
+                        "Rapidly expanding firm in a growth industry"
+                    ],
+                    answer: 0
+                },
+                {
+                    question: "Which one of these parties is most likely to prefer a stock with a high-dividend payout policy?",
+                    options: [
+                        "Growth-seeking investors",
+                        "Endowment funds",
+                        "Financial institutions",
+                        "Retired individuals"
+                    ],
+                    answer: 3
+                },
+                {
+                    question: "Under which conditions are shareholders most likely to be concerned about agency conflicts?",
+                    options: [
+                        "Growth firm with financing needs that use most of the firm's available cash flows",
+                        "Young firm with negative free cash flows",
+                        "Mature firm with a low retention ratio and frequent stock repurchases",
+                        "Large free cash flows generated by a mature firm"
+                    ],
+                    answer: 3
+                },
+                {
+                    question: "MM's proposition concerning dividends contends that shareholders will:",
+                    options: [
+                        "Offer higher prices for higher dividend payouts.",
+                        "Not offer higher prices for higher dividend payouts.",
+                        "Purchase only stocks that have high dividend payouts.",
+                        "Offer higher prices for lower dividend payouts."
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "A company is more likely to repurchase stock rather than pay out dividends when the firm:",
+                    options: [
+                        "Wants to distribute excess cash by making a regular commitment to its investors.",
+                        "Wants to conserve current cash.",
+                        "Wants to avoid a commitment for future distributions.",
+                        "Foresees excess cash as a common long-term occurrence."
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "A share repurchase is said to be equivalent to the payment of a cash dividend because each strategy:",
+                    options: [
+                        "Causes share price to remain constant.",
+                        "Reduces the assets of the firm by the same amount.",
+                        "Causes share price to decline.",
+                        "Creates the same tax liability for the investor."
+                    ],
+                    answer: 1
+                }
+            ],
+            7: [
+                {
+                    question: "Which method helps address cross-sectional dependence and heteroskedasticity in long-run performance tests?",
+                    options: [
+                        "Calendar-time portfolio regression",
+                        "Buy-and-hold return aggregation",
+                        "Bootstrapping",
+                        "Constant-mean-return model"
+                    ],
+                    answer: 0
+                },
+                {
+                    question: "In the event study framework, 'abnormal return' (AR) refers to:",
+                    options: [
+                        "The average market return of all firms in the sample",
+                        "The excess return above the risk-free rate",
+                        "The total return of the benchmark portfolio",
+                        "The difference between the actual and expected return of a stock"
+                    ],
+                    answer: 3
+                },
+                {
+                    question: "Which of the following ratios can also be used to measure investment opportunities?",
+                    options: [
+                        "Price-to-earnings ratio",
+                        "Dividend payout ratio",
+                        "Debt-to-equity ratio",
+                        "Market-to-book ratio"
+                    ],
+                    answer: 3
+                },
+                {
+                    question: "According to Fama (1991), which form of market efficiency is tested using event studies?",
+                    options: [
+                        "Weak form",
+                        "Strong form",
+                        "Semi-strong form",
+                        "Perfect form"
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "Which of the following is not one of the three biases in reference portfolios identified by Barber and Lyon (1997)?",
+                    options: [
+                        "Skewness bias",
+                        "New listing bias",
+                        "Liquidity bias",
+                        "Rebalancing bias"
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "Which of the following is the correct definition of Tobin's Q?",
+                    options: [
+                        "Market value of equity divided by book value of debt",
+                        "Earnings per share divided by total assets",
+                        "Book value of assets divided by market value of the firm",
+                        "Market value of the firm divided by replacement value of the firm"
+                    ],
+                    answer: 3
+                },
+                {
+                    question: "When Tobin's Q is greater than 1, it implies that:",
+                    options: [
+                        "The firm's value includes intangible components related to future cash inflows",
+                        "The firm has no future investment opportunities",
+                        "The firm is undervalued by the market",
+                        "The firm's replacement cost is higher than its market value"
+                    ],
+                    answer: 0
+                },
+                {
+                    question: "Which of the following statements about Buy-and-Hold Return (BHR) is true?",
+                    options: [
+                        "It assumes daily portfolio rebalancing",
+                        "It ignores transaction costs",
+                        "It represents what long-horizon investors actually earn",
+                        "It cannot be applied to delisted firms"
+                    ],
+                    answer: 2
+                }
+            ],
+            8: [
+                {
+                    question: "Who are the two psychologists credited with developing Prospect Theory in 1979?",
+                    options: [
+                        "Kahneman and Tversky",
+                        "Thaler and Johnson",
+                        "Modigliani and Miller",
+                        "Fama and French"
+                    ],
+                    answer: 0
+                },
+                {
+                    question: "According to Prospect Theory, people evaluate outcomes based on:",
+                    options: [
+                        "A reference point",
+                        "Market averages",
+                        "Expected utility",
+                        "Absolute wealth levels"
+                    ],
+                    answer: 0
+                },
+                {
+                    question: "Market Timing Theory suggests that managers:",
+                    options: [
+                        "Focus solely on long-term value creation",
+                        "It ignores transaction costs",
+                        "Time financing and investment decisions based on market conditions",
+                        "Always issue equity during downturns"
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "Which of the following is an example of the Anchoring Effect?",
+                    options: [
+                        "Diversifying portfolios across industries",
+                        "Buying a stock based on social media trends",
+                        "Using the purchase price as a reference point when deciding to sell",
+                        "Selling stocks during market panic"
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "The Disposition Effect describes investors who:",
+                    options: [
+                        "Avoid all risky investments",
+                        "Sell losing stocks quickly and hold winning ones",
+                        "Sell winning stocks quickly and hold losing ones",
+                        "Follow institutional investors' trading patterns"
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "Which behavior is most associated with Herding Effect?",
+                    options: [
+                        "Following one's independent analysis",
+                        "Diversifying to reduce risk",
+                        "Ignoring market trends completely",
+                        "Following others' actions regardless of fundamentals"
+                    ],
+                    answer: 3
+                },
+                {
+                    question: "Representativeness Bias leads investors to:",
+                    options: [
+                        "Focus only on company fundamentals",
+                        "Judge probabilities based on stereotypes or recent trends",
+                        "Rely on statistical data instead of intuition",
+                        "Avoid overreacting to short-term results"
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "The House Money Effect refers to investors who:",
+                    options: [
+                        "Treat recent gains as less valuable and take higher risks",
+                        "Become more cautious after winning",
+                        "Always reinvest profits conservatively",
+                        "Avoid gambling behavior"
+                    ],
+                    answer: 0
+                }
+            ]
+        };
+
+        // 全局變數
+        let currentQuestions = [];
+        let currentQuizNumbers = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let showAnswers = false;
+        let wrongQuestions = [];
+        let originalQuestions = [];
+
+        // 選擇模式
+        function selectMode(mode) {
+            console.log('選擇模式:', mode);
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.querySelectorAll('.quiz-selection').forEach(el => el.style.display = 'none');
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('results').style.display = 'none';
+            
+            if (mode === 'single') {
+                document.getElementById('singleQuizSelection').style.display = 'block';
+            } else if (mode === 'multiple') {
+                document.getElementById('multipleQuizSelection').style.display = 'block';
+            } else if (mode === 'all') {
+                startAllQuiz();
+            }
+        }
+
+        // 切換單選小考
+        function toggleQuiz(quizNumber) {
+            document.querySelectorAll('#singleQuizSelection input[type="radio"]').forEach(radio => {
+                radio.checked = false;
+            });
+            document.getElementById(`quiz${quizNumber}`).checked = true;
+        }
+
+        // 切換多選小考
+        function toggleMultiQuiz(quizNumber) {
+            const checkbox = document.getElementById(`multiQuiz${quizNumber}`);
+            checkbox.checked = !checkbox.checked;
+        }
+
+        // 開始單次小考練習
+        function startSingleQuiz() {
+            console.log('開始單次小考');
+            const selectedQuiz = document.querySelector('#singleQuizSelection input[type="radio"]:checked');
+            if (!selectedQuiz) {
+                alert('請選擇一個小考');
+                return;
+            }
+            
+            const quizNumber = parseInt(selectedQuiz.value);
+            console.log('選擇的小考:', quizNumber);
+            currentQuizNumbers = [quizNumber];
+            currentQuestions = [...quizData[quizNumber]];
+            originalQuestions = [...quizData[quizNumber]];
+            shuffleQuestions();
+            startQuiz();
+        }
+
+        // 開始多次小考練習
+        function startMultipleQuiz() {
+            console.log('開始多次小考');
+            const selectedQuizzes = Array.from(document.querySelectorAll('#multipleQuizSelection input[type="checkbox"]:checked'))
+                .map(cb => parseInt(cb.value));
+            
+            console.log('選擇的小考:', selectedQuizzes);
+            
+            if (selectedQuizzes.length === 0) {
+                alert('請至少選擇一個小考');
+                return;
+            }
+            
+            currentQuizNumbers = selectedQuizzes;
+            currentQuestions = [];
+            selectedQuizzes.forEach(quizNum => {
+                if (quizData[quizNum]) {
+                    currentQuestions = currentQuestions.concat([...quizData[quizNum]]);
+                }
+            });
+            
+            if (currentQuestions.length === 0) {
+                alert('沒有找到題目，請檢查小考資料');
+                return;
+            }
+            
+            originalQuestions = [...currentQuestions];
+            shuffleQuestions();
+            startQuiz();
+        }
+
+        // 開始全部小考練習
+        function startAllQuiz() {
+            console.log('開始全部小考');
+            currentQuizNumbers = [1, 2, 3, 4, 5, 6, 7, 8];
+            currentQuestions = [];
+            currentQuizNumbers.forEach(quizNum => {
+                if (quizData[quizNum]) {
+                    currentQuestions = currentQuestions.concat([...quizData[quizNum]]);
+                }
+            });
+            
+            if (currentQuestions.length === 0) {
+                alert('沒有找到題目，請檢查小考資料');
+                return;
+            }
+            
+            originalQuestions = [...currentQuestions];
+            shuffleQuestions();
+            startQuiz();
+        }
+
+        // 開始測驗
+        function startQuiz() {
+            console.log('開始測驗，題目數量:', currentQuestions.length);
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            currentQuestionIndex = 0;
+            showAnswers = false;
+            
+            document.querySelectorAll('.quiz-selection').forEach(el => el.style.display = 'none');
+            document.getElementById('quizContainer').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            
+            updateQuizTitle();
+            displayQuestion();
+            updateNavigation();
+        }
+
+        // 更新測驗標題
+        function updateQuizTitle() {
+            let title = '';
+            if (currentQuizNumbers.length === 1) {
+                title = `第${currentQuizNumbers[0]}次小考練習`;
+            } else if (currentQuizNumbers.length === 8) {
+                title = '全部小考練習';
+            } else {
+                title = `第${currentQuizNumbers.join('、')}次小考練習`;
+            }
+            
+            // 如果是錯題練習模式，加上標記
+            if (wrongQuestions.length > 0 && currentQuestions.length === wrongQuestions.length) {
+                title += ' - 錯題練習';
+            }
+            
+            document.getElementById('quizTitle').textContent = title;
+        }
+
+        // 顯示題目
+        function displayQuestion() {
+            const questionsList = document.getElementById('questionsList');
+            questionsList.innerHTML = '';
+            
+            const question = currentQuestions[currentQuestionIndex];
+            const questionElement = document.createElement('div');
+            questionElement.className = 'question';
+            
+            let optionsHTML = '';
+            question.options.forEach((option, index) => {
+                const isSelected = userAnswers[currentQuestionIndex] === index;
+                const isCorrect = showAnswers && index === question.answer;
+                const isIncorrect = showAnswers && isSelected && index !== question.answer;
+                
+                let optionClass = 'option';
+                if (isSelected) optionClass += ' selected';
+                if (isCorrect) optionClass += ' correct';
+                if (isIncorrect) optionClass += ' incorrect';
+                
+                optionsHTML += `
+                    <div class="${optionClass}" onclick="selectOption(${index})">
+                        <span class="option-label">${String.fromCharCode(65 + index)}</span>
+                        <span>${option}</span>
+                    </div>
+                `;
+            });
+            
+            // 取得正確答案的字母和完整敘述
+            const correctAnswerLetter = String.fromCharCode(65 + question.answer);
+            const correctAnswerText = question.options[question.answer];
+            
+            const feedbackHTML = userAnswers[currentQuestionIndex] !== null ? `
+                <div class="feedback ${userAnswers[currentQuestionIndex] === question.answer ? 'correct' : 'incorrect'}">
+                    ${userAnswers[currentQuestionIndex] === question.answer ? 
+                        '✅ <strong>答對了！</strong>' : 
+                        '❌ <strong>答錯了！</strong>'}
+                    <div class="correct-answer">
+                        <strong>正確答案：${correctAnswerLetter}. ${correctAnswerText}</strong>
+                    </div>
+                </div>
+            ` : '';
+            
+            questionElement.innerHTML = `
+                <div class="question-number">
+                    <span>題目 ${currentQuestionIndex + 1} / ${currentQuestions.length}</span>
+                </div>
+                <div class="question-text">${question.question}</div>
+                <div class="options">${optionsHTML}</div>
+                ${feedbackHTML}
+            `;
+            
+            // 顯示反饋
+            if (userAnswers[currentQuestionIndex] !== null) {
+                const feedbackElement = questionElement.querySelector('.feedback');
+                if (feedbackElement) {
+                    feedbackElement.style.display = 'block';
+                }
+            }
+            
+            questionsList.appendChild(questionElement);
+            updateProgressBar();
+        }
+
+        // 選擇選項
+        function selectOption(optionIndex) {
+            if (showAnswers) return;
+            
+            userAnswers[currentQuestionIndex] = optionIndex;
+            showAnswers = true; // 立即顯示答案
+            displayQuestion();
+            
+            // 1秒後自動下一題
+            setTimeout(() => {
+                if (currentQuestionIndex < currentQuestions.length - 1) {
+                    currentQuestionIndex++;
+                    showAnswers = false;
+                    displayQuestion();
+                    updateNavigation();
+                } else {
+                    // 最後一題，顯示提交按鈕
+                    updateNavigation();
+                }
+            }, 1500);
+        }
+
+        // 更新進度條
+        function updateProgressBar() {
+            const progress = ((currentQuestionIndex + 1) / currentQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        }
+
+        // 更新導航
+        function updateNavigation() {
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+            
+            const isLastQuestion = currentQuestionIndex === currentQuestions.length - 1;
+            const allAnswered = userAnswers.every(answer => answer !== null);
+            
+            document.getElementById('nextBtn').style.display = !isLastQuestion ? 'block' : 'none';
+            document.getElementById('submitBtn').style.display = isLastQuestion && allAnswered ? 'block' : 'none';
+        }
+
+        // 上一題
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showAnswers = userAnswers[currentQuestionIndex] !== null;
+                displayQuestion();
+                updateNavigation();
+            }
+        }
+
+        // 下一題
+        function nextQuestion() {
+            if (currentQuestionIndex < currentQuestions.length - 1) {
+                currentQuestionIndex++;
+                showAnswers = userAnswers[currentQuestionIndex] !== null;
+                displayQuestion();
+                updateNavigation();
+            }
+        }
+
+        // 提交測驗
+        function submitQuiz() {
+            // 計算分數和錯題
+            const correctAnswers = userAnswers.reduce((count, answer, index) => {
+                return count + (answer === currentQuestions[index].answer ? 1 : 0);
+            }, 0);
+            
+            const score = correctAnswers;
+            const total = currentQuestions.length;
+            const percentage = (score / total) * 100;
+            
+            // 找出錯題
+            wrongQuestions = [];
+            userAnswers.forEach((answer, index) => {
+                if (answer !== currentQuestions[index].answer) {
+                    wrongQuestions.push(currentQuestions[index]);
+                }
+            });
+            
+            // 顯示結果
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+            
+            document.getElementById('finalScore').textContent = `${score}/${total}`;
+            
+            // 根據分數設置樣式
+            const scoreElement = document.getElementById('finalScore');
+            scoreElement.className = 'score';
+            if (percentage >= 90) scoreElement.classList.add('score-excellent');
+            else if (percentage >= 70) scoreElement.classList.add('score-good');
+            else if (percentage >= 50) scoreElement.classList.add('score-average');
+            else scoreElement.classList.add('score-poor');
+            
+            // 設置評語
+            const messageElement = document.getElementById('scoreMessage');
+            if (percentage >= 90) messageElement.textContent = '表現非常出色';
+            else if (percentage >= 70) messageElement.textContent = '勉強還行';
+            else if (percentage >= 50) messageElement.textContent = '你爛透了';
+            else messageElement.textContent = '需要再多加練習，加油！';
+            
+            // 顯示錯題練習區塊（如果有錯題）
+            const wrongSection = document.getElementById('wrongQuestionsSection');
+            const wrongCountElement = document.getElementById('wrongCount');
+            
+            if (wrongQuestions.length > 0) {
+                wrongCountElement.textContent = wrongQuestions.length;
+                wrongSection.style.display = 'block';
+            } else {
+                wrongSection.style.display = 'none';
+            }
+        }
+
+        // 練習錯題
+        function practiceWrongQuestions() {
+            if (wrongQuestions.length === 0) return;
+            
+            currentQuestions = [...wrongQuestions];
+            originalQuestions = [...wrongQuestions];
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            currentQuestionIndex = 0;
+            showAnswers = false;
+            
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('quizContainer').style.display = 'block';
+            
+            updateQuizTitle();
+            displayQuestion();
+            updateNavigation();
+        }
+
+        // 打亂題目
+        function shuffleQuestions() {
+            // 打亂題目順序
+            for (let i = currentQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentQuestions[i], currentQuestions[j]] = [currentQuestions[j], currentQuestions[i]];
+                [userAnswers[i], userAnswers[j]] = [userAnswers[j], userAnswers[i]];
+            }
+            
+            // 打亂每個題目的選項順序
+            currentQuestions.forEach((question, index) => {
+                const originalAnswer = question.answer;
+                const options = question.options.slice();
+                
+                // 打亂選項
+                for (let i = options.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [options[i], options[j]] = [options[j], options[i]];
+                }
+                
+                // 更新正確答案的位置
+                question.answer = options.indexOf(question.options[originalAnswer]);
+                question.options = options;
+                
+                // 更新用戶答案
+                if (userAnswers[index] !== null) {
+                    userAnswers[index] = options.indexOf(currentQuestions[index].options[userAnswers[index]]);
+                }
+            });
+            
+            currentQuestionIndex = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            displayQuestion();
+            updateNavigation();
+        }
+
+        // 重新開始測驗
+        function restartQuiz() {
+            // 重置為原始題目
+            currentQuestions = [...originalQuestions];
+            startQuiz();
+        }
+
+        // 返回首頁
+        function backToHome() {
+            document.querySelectorAll('.quiz-selection').forEach(el => el.style.display = 'none');
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('results').style.display = 'none';
+            document.querySelector('.mode-selection').style.display = 'block';
+            // 重置錯題記錄
+            wrongQuestions = [];
+        }
+
+        // 重置選擇
+        function resetSelection() {
+            document.querySelectorAll('.quiz-selection').forEach(el => el.style.display = 'none');
+            document.querySelector('.mode-selection').style.display = 'block';
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            // 重置錯題記錄
+            wrongQuestions = [];
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('網站初始化完成');
+        });
+    </script>
+</body>
+</html>
